@@ -8,4 +8,5 @@
     edit-config private
     /configure system name "test"
     commit
+    exit all
     quit-config

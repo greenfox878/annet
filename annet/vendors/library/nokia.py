@@ -19,6 +19,9 @@ class NokiaVendor(AbstractVendor):
         before.add_cmd(Command("edit-config private"))
         if do_commit:
             after.add_cmd(Command("commit", timeout=30, read_timeout=30))
+        # a command ending on a list entry (prefix, member, entry N...) leaves the session inside it,
+        # quit-config is not allowed there - go back to the top of the edit-config context first
+        after.add_cmd(Command("exit all"))
         after.add_cmd(Command("quit-config"))
 
         return before, after

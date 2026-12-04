@@ -25,6 +25,7 @@
     delete /configure router "Base" bgp group "ebgp" import policy
     /configure router "Base" bgp group "ebgp" import policy ["p1" "p3"]
     commit
+    exit all
     quit-config
 
 - vendor: Nokia
@@ -43,4 +44,5 @@
     edit-config private
     /configure router "Base" bgp group "ebgp" import policy ["p1" "p2"]
     commit
+    exit all
     quit-config

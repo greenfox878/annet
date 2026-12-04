@@ -43,4 +43,5 @@
     /configure policy-options policy-statement "export" entry 20 from prefix-list ["pl"]
     /configure policy-options policy-statement "export" entry 20 action action-type accept
     commit
+    exit all
     quit-config
