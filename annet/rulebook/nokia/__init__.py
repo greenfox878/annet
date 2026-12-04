@@ -20,7 +20,8 @@ def _count_names(cfg: odict[str, Any]) -> dict[str, int]:
 
 def leaf_deletes(diff_foo: Callable[..., list[common.DiffItem]]) -> Callable[..., list[common.DiffItem]]:
     """
-    MD-CLI deletes a leaf (or a whole leaf-list) by its name only: "delete /configure system location".
+    MD-CLI deletes a leaf by its name only: "delete /configure system location", and a leaf-list
+    by its old values: "delete ... import policy ["p1" "p2"]" (the name-only form is refused for some lists).
     A leaf value change "name old" -> "name new" is shown as removed/added rows (like "no hostname"/"hostname"
     on other vendors) and becomes "delete <leaf>" followed by the set, both applied in one commit.
 
@@ -46,10 +47,13 @@ def leaf_deletes(diff_foo: Callable[..., list[common.DiffItem]]) -> Callable[...
             if name == row.strip():
                 ret.append(item)
                 continue
+            # a leaf is deleted by name, a leaf-list ("name [v1 v2]") by its old values: SR OS refuses
+            # the name-only form for some leaf-lists ("community add" -> "Missing element value - 'add'")
+            target = row.strip() if row.split(maxsplit=1)[1].startswith("[") else name
             attrs = dict(item.diff_pre["attrs"], reverse="delete {}")
             # own pseudo-rule: make_pre groups by raw_rule and takes attrs from the first item,
             # so the added row with the new value would otherwise impose the rule's reverse
-            diff_pre_match = dict(item.diff_pre, raw_rule=name, rule=name, key=(name,), attrs=attrs)
+            diff_pre_match = dict(item.diff_pre, raw_rule=target, rule=target, key=(target,), attrs=attrs)
             deletes[name] = common.DiffItem(item.op, row, item.children, diff_pre_match)
 
         # show the old value right before the new one: "- name old", "+ name new"
