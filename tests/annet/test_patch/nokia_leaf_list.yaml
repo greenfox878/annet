@@ -51,28 +51,28 @@
 - vendor: Nokia
   before: |
     policy-options {
-        policy-statement "TMS-DEV-IN" {
+        policy-statement "TEST-POLICY-IN" {
             default-action {
                 community {
-                    add ["NO-EXPORT" "MEMBER-QPPB-CS5"]
+                    add ["TEST-COMM-1" "TEST-COMM-2"]
                 }
             }
         }
     }
   after: |
     policy-options {
-        policy-statement "TMS-DEV-IN" {
+        policy-statement "TEST-POLICY-IN" {
             default-action {
                 community {
-                    add ["NO-EXPORT" "MEMBER-QPPB-CS5" "ORIGIN-SIFTER"]
+                    add ["TEST-COMM-1" "TEST-COMM-2" "TEST-COMM-3"]
                 }
             }
         }
     }
   patch: |
     edit-config private
-    delete /configure policy-options policy-statement "TMS-DEV-IN" default-action community add ["NO-EXPORT" "MEMBER-QPPB-CS5"]
-    /configure policy-options policy-statement "TMS-DEV-IN" default-action community add ["NO-EXPORT" "MEMBER-QPPB-CS5" "ORIGIN-SIFTER"]
+    delete /configure policy-options policy-statement "TEST-POLICY-IN" default-action community add ["TEST-COMM-1" "TEST-COMM-2"]
+    /configure policy-options policy-statement "TEST-POLICY-IN" default-action community add ["TEST-COMM-1" "TEST-COMM-2" "TEST-COMM-3"]
     commit
     exit all
     quit-config
